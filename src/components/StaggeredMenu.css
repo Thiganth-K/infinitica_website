@@ -1,0 +1,480 @@
+/* StaggeredMenu from React Bits (JS-CSS variant), adapted for Infinitica.
+   Infinitica changes: Transparent header bar that blends into the hero background (with soft frosted
+   Obsidian only after scrolling past the hero), a CTA slot that swaps to social icon links when opened,
+   a divider before the toggle, a solid white -> Aurora -> Obsidian open sweep, Ice White links with
+   Aurora Purple active/hover state, and separator lines between links that draw left to right as the
+   menu opens (driven by the GSAP timeline). */
+
+.staggered-menu-wrapper {
+  --sm-bg: #070707;        /* Obsidian */
+  --sm-surface: #070707;   /* Obsidian: the third and final colour of the open sweep */
+  --sm-text: #f4f4f4;      /* Ice White */
+  --sm-line: rgb(244 244 244 / 0.12);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.staggered-menu-wrapper.fixed-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 40;
+  overflow: hidden;
+}
+
+/* ---------- Header bar ---------- */
+
+.staggered-menu-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
+  background: transparent;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.staggered-menu-header > * {
+  pointer-events: auto;
+}
+
+.sm-logo {
+  display: flex;
+  align-items: center;
+  user-select: none;
+  color: var(--sm-text);
+}
+
+.sm-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+/* Stacked grid slot: CTA shows when closed; social icons take its place when opened. */
+.sm-action-slot {
+  display: inline-grid;
+  align-items: center;
+  justify-items: end;
+}
+
+.sm-cta-wrap,
+.sm-header-socials {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s;
+}
+
+.sm-cta-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.sm-header-socials {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(4px);
+}
+
+.staggered-menu-wrapper[data-open] .sm-cta-wrap {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+}
+
+.staggered-menu-wrapper[data-open] .sm-header-socials {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.sm-header-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(244 244 244 / 0.14);
+  background: rgb(255 255 255 / 0.02);
+  color: #b6b0c4;
+  text-decoration: none;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.sm-header-social-link:hover {
+  color: var(--sm-text);
+  border-color: rgb(178 99 253 / 0.65);
+  background: rgb(178 99 253 / 0.12);
+  transform: translateY(-1px);
+}
+
+.sm-header-social-link:active {
+  transform: scale(0.96);
+}
+
+.sm-header-social-link:focus-visible {
+  outline: 2px solid var(--sm-accent, #b263fd);
+  outline-offset: 3px;
+}
+
+/* Vertical separator between the CTA and the toggle. */
+.sm-divider {
+  width: 1px;
+  height: 1.75rem;
+  background: var(--sm-line);
+}
+
+.sm-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--sm-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  overflow: visible;
+}
+
+.sm-toggle:focus-visible {
+  outline: 2px solid var(--sm-accent, #b263fd);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.sm-toggle-textWrap {
+  position: relative;
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  white-space: nowrap;
+  width: var(--sm-toggle-width, auto);
+  min-width: var(--sm-toggle-width, auto);
+}
+
+.sm-toggle-textInner {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.sm-toggle-line {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.sm-icon {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.sm-icon-line {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+
+/* ---------- Panel ---------- */
+
+.staggered-menu-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(320px, 40vw, 520px);
+  height: 100%;
+  background: var(--sm-surface);
+  border-left: 1px solid var(--sm-line); /* black panel on a black page needs a visible edge */
+  display: flex;
+  flex-direction: column;
+  padding: 7.5rem clamp(1.5rem, 3vw, 3rem) 2.5rem;
+  overflow-y: auto;
+  z-index: 10;
+  pointer-events: auto;
+  opacity: 0;
+  isolation: isolate;
+}
+
+[data-position='left'] .staggered-menu-panel {
+  right: auto;
+  left: 0;
+}
+
+.sm-prelayers {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: clamp(320px, 40vw, 520px);
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+}
+
+[data-position='left'] .sm-prelayers {
+  right: auto;
+  left: 0;
+}
+
+.sm-prelayer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 100%;
+  transform: translateX(0);
+  opacity: 0;
+}
+
+.sm-panel-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.sm-panel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sm-panel-itemWrap {
+  position: relative;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.sm-panel-item {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.1rem 0.5rem 1rem 0; /* right padding keeps the number clear of the edge on hover */
+  color: var(--sm-text);
+  font-weight: 600;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.3s ease,
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hover: the link slides right and lights up in Aurora Purple. */
+.sm-panel-item:hover {
+  color: var(--sm-accent, #b263fd);
+  transform: translateX(0.4rem);
+}
+
+.sm-panel-item[aria-current='page'] {
+  color: var(--sm-accent, #b263fd);
+}
+
+.sm-panel-item:focus-visible {
+  outline: 2px solid var(--sm-accent, #b263fd);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.sm-panel-itemLabel {
+  display: inline-block;
+  will-change: transform;
+  transform-origin: 50% 100%;
+}
+
+/* Separator under each link; GSAP draws it from scaleX(0) to 1, left to right. */
+.sm-panel-sep {
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(178 99 253 / 0.6), var(--sm-line) 40%);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.sm-panel-list[data-numbering] {
+  counter-reset: smItem;
+}
+
+.sm-panel-list[data-numbering] .sm-panel-item::after {
+  counter-increment: smItem;
+  content: counter(smItem, decimal-leading-zero);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgb(244 244 244 / 0.55);
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--sm-num-opacity, 0);
+  transition: color 0.3s ease;
+}
+
+.sm-panel-list[data-numbering] .sm-panel-item:hover::after,
+.sm-panel-list[data-numbering] .sm-panel-item[aria-current='page']::after {
+  color: var(--sm-accent, #b263fd);
+}
+
+/* Socials in the drawer: pill links with icons, matched to the Dark Aurora tokens. */
+.sm-socials {
+  margin-top: auto;
+  padding-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sm-socials-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--sm-accent, #b263fd);
+}
+
+.sm-socials-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+}
+
+.sm-socials-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.95rem 0.5rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(244 244 244 / 0.16);
+  background: rgb(255 255 255 / 0.02);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #b6b0c4;
+  text-decoration: none;
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.sm-socials-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  transition: color 0.25s ease;
+}
+
+.sm-socials-link:hover {
+  color: var(--sm-text);
+  border-color: rgb(178 99 253 / 0.65);
+  background: rgb(178 99 253 / 0.12);
+}
+
+.sm-socials-link:hover .sm-socials-icon {
+  color: var(--sm-accent, #b263fd);
+}
+
+.sm-socials-link:focus-visible {
+  outline: 2px solid var(--sm-accent, #b263fd);
+  outline-offset: 3px;
+}
+
+/* ---------- Small screens: full-screen overlay ---------- */
+
+@media (max-width: 1024px) {
+  .staggered-menu-panel,
+  .sm-prelayers {
+    width: 100%;
+    left: 0;
+    right: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .staggered-menu-wrapper:not([data-open]) .sm-action-slot,
+  .staggered-menu-wrapper:not([data-open]) .sm-divider {
+    display: none; /* CTA is hidden on closed mobile header; social icons appear in this slot when opened */
+  }
+  .sm-header-socials {
+    gap: 0.375rem;
+  }
+  .sm-header-social-link {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-panel-item {
+    transition: color 0.3s ease;
+  }
+  .sm-cta-wrap,
+  .sm-header-socials {
+    transition: opacity 0.2s ease, visibility 0.2s;
+    transform: none;
+  }
+  .staggered-menu-wrapper[data-open] .sm-cta-wrap,
+  .staggered-menu-wrapper[data-open] .sm-header-socials {
+    transform: none;
+  }
+  .sm-panel-item:hover,
+  .sm-header-social-link:hover,
+  .sm-header-social-link:active {
+    transform: none;
+  }
+}
